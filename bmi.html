@@ -3,19 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI BMI Calculator with Celebrity Comparison - Ethnicity-Specific BMI</title>
-    <meta name="description" content="Advanced BMI calculator with celebrity comparisons. Compare your BMI with athletes like Cristiano Ronaldo, Dwayne Johnson, and more. Ethnicity-specific categories for Asian, European, African.">
-    <meta name="keywords" content="BMI calculator, celebrity BMI, compare BMI with athletes, Asian BMI, European BMI, African BMI, body mass index, health calculator">
+    <title>AI BMI Calculator with Celebrity Comparison - 5 Languages</title>
+    <meta name="description" content="BMI calculator with celebrity comparison. Supports English, Vietnamese, French, Chinese, German.">
+    <meta name="keywords" content="BMI calculator, celebrity BMI, compare BMI, body mass index">
     
     <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
     <style>
-        /* Same CSS variables as index.html */
         * {
             margin: 0;
             padding: 0;
@@ -34,6 +30,12 @@
             --border-color: #e2e8f0;
             --shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
             --hover-shadow: 0 30px 50px -20px rgba(59,130,246,0.3);
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+            --warning-bg: #fed7aa;
+            --warning-text: #92400e;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
         }
 
         [data-theme="dark"] {
@@ -48,6 +50,12 @@
             --border-color: #334155;
             --shadow: 0 20px 40px -15px rgba(0,0,0,0.3);
             --hover-shadow: 0 30px 50px -20px rgba(96,165,250,0.3);
+            --success-bg: #064e3b;
+            --success-text: #a7f3d0;
+            --warning-bg: #78350f;
+            --warning-text: #fed7aa;
+            --danger-bg: #7f1d1d;
+            --danger-text: #fecaca;
         }
 
         body {
@@ -70,6 +78,8 @@
             align-items: center;
             padding: 20px 0;
             margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         .nav-logo {
@@ -78,6 +88,7 @@
             background: var(--gradient-primary);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            cursor: pointer;
         }
 
         .nav-links {
@@ -100,6 +111,81 @@
         .nav-controls {
             display: flex;
             gap: 15px;
+            align-items: center;
+        }
+
+        .lang-selector {
+            position: relative;
+        }
+
+        .lang-btn {
+            padding: 10px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .lang-dropdown {
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 15px;
+            width: 200px;
+            display: none;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .lang-dropdown.show {
+            display: block;
+        }
+
+        .lang-option {
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lang-option:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .theme-toggle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+            transform: rotate(15deg);
         }
 
         /* Page Title */
@@ -127,7 +213,7 @@
             margin: 0 auto;
         }
 
-        /* Main Calculator */
+        /* Main Calculator Grid */
         .calculator-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -135,6 +221,7 @@
             margin-bottom: 60px;
         }
 
+        /* Calculator Card */
         .calculator-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -197,6 +284,20 @@
             box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
         }
 
+        /* Quick Note */
+        .quick-note {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .quick-note i {
+            color: var(--accent-primary);
+        }
+
         /* BMI Scale */
         .bmi-scale {
             margin: 30px 0;
@@ -236,35 +337,44 @@
             border-radius: 20px;
             padding: 25px;
             margin-top: 25px;
-            text-align: center;
             border: 1px solid var(--border-color);
         }
 
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
         .result-badge {
-            display: inline-block;
             padding: 5px 15px;
             background: var(--gradient-primary);
             color: white;
             border-radius: 50px;
             font-size: 0.8rem;
             font-weight: 600;
-            margin-bottom: 15px;
         }
 
         .result-number {
-            font-size: 3.5rem;
+            font-size: 3rem;
             font-weight: 800;
             margin-bottom: 10px;
+            text-align: center;
         }
 
         .result-category {
             font-size: 1.5rem;
             margin-bottom: 15px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 15px;
         }
 
         .result-advice {
             color: var(--text-secondary);
             line-height: 1.6;
+            text-align: center;
         }
 
         /* Celebrity Grid */
@@ -292,15 +402,15 @@
         }
 
         .celebrity-avatar {
-            width: 100px;
-            height: 100px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             margin: 0 auto 15px;
             background: var(--gradient-primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.5rem;
+            font-size: 2rem;
             color: white;
         }
 
@@ -330,6 +440,7 @@
             border-radius: 50px;
             cursor: pointer;
             transition: all 0.3s ease;
+            width: 100%;
         }
 
         .compare-btn:hover {
@@ -339,23 +450,106 @@
 
         .comparison-result {
             margin-top: 20px;
-            padding: 15px;
+            padding: 20px;
             background: var(--bg-secondary);
             border-radius: 15px;
             display: none;
+            border-left: 4px solid var(--accent-primary);
         }
 
         .comparison-result.show {
             display: block;
         }
 
-        /* Chart */
-        .chart-container {
+        /* Formula Section */
+        .formula-section {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 30px;
+            padding: 40px;
+            margin: 60px 0;
+        }
+
+        .formula-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        .formula-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
             padding: 30px;
-            margin: 40px 0;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .formula-title {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .formula-main {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+
+        .formula-explanation {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .explanation-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .explanation-item h4 {
+            margin-bottom: 10px;
+            color: var(--accent-primary);
+        }
+
+        .explanation-item p {
+            color: var(--text-secondary);
+        }
+
+        /* Ethnicity Table */
+        .ethnicity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .ethnicity-table th {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+        }
+
+        .ethnicity-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ethnicity-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .ethnicity-table tr:hover {
+            background: var(--bg-primary);
         }
 
         /* Article Section */
@@ -365,11 +559,6 @@
             border-radius: 30px;
             padding: 40px;
             margin: 60px 0;
-        }
-
-        .article-section h2 {
-            font-size: 2.5rem;
-            margin-bottom: 30px;
         }
 
         .article-content {
@@ -387,26 +576,12 @@
             margin-bottom: 20px;
         }
 
-        .ethnicity-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 30px 0;
+        .article-content ul {
+            margin: 20px 0 20px 40px;
         }
 
-        .ethnicity-table th,
-        .ethnicity-table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .ethnicity-table th {
-            background: var(--gradient-primary);
-            color: white;
-        }
-
-        .ethnicity-table tr:hover {
-            background: var(--bg-secondary);
+        .article-content li {
+            margin-bottom: 10px;
         }
 
         .back-home {
@@ -424,19 +599,78 @@
             background: var(--gradient-primary);
             color: white;
         }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .calculator-grid,
+            .formula-explanation {
+                grid-template-columns: 1fr;
+            }
+
+            .celebrity-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .page-title h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .celebrity-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <!-- Navigation -->
         <nav class="nav">
-            <a href="index.html" class="nav-logo">AI Health Hub</a>
+            <a href="index.html" class="nav-logo" id="logo-text">AI Health Hub</a>
             <div class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="bmi.html" class="active">BMI Calculator</a>
-                <a href="converter.html">Unit Converter</a>
+                <a href="index.html" id="nav-home">Home</a>
+                <a href="bmi.html" class="active" id="nav-bmi">BMI Calculator</a>
+                <a href="converter.html" id="nav-converter">Unit Converter</a>
             </div>
             <div class="nav-controls">
+                <!-- Language Selector - 5 ngôn ngữ -->
+                <div class="lang-selector">
+                    <div class="lang-btn" onclick="toggleLanguage()">
+                        <i class="fas fa-globe"></i>
+                        <span id="current-lang">English</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="lang-dropdown" id="langDropdown">
+                        <div class="lang-option" onclick="changeLanguage('en')">
+                            <span>🇺🇸</span> English
+                        </div>
+                        <div class="lang-option" onclick="changeLanguage('vi')">
+                            <span>🇻🇳</span> Tiếng Việt
+                        </div>
+                        <div class="lang-option" onclick="changeLanguage('fr')">
+                            <span>🇫🇷</span> Français
+                        </div>
+                        <div class="lang-option" onclick="changeLanguage('de')">
+                            <span>🇩🇪</span> Deutsch
+                        </div>
+                        <div class="lang-option" onclick="changeLanguage('zh')">
+                            <span>🇨🇳</span> 中文
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Theme Toggle -->
                 <div class="theme-toggle" onclick="toggleTheme()">
                     <i class="fas fa-moon" id="themeIcon"></i>
                 </div>
@@ -445,8 +679,8 @@
 
         <!-- Page Title -->
         <div class="page-title">
-            <h1>AI <span>BMI Calculator</span></h1>
-            <p>Compare with celebrities, track your progress, and get personalized health insights</p>
+            <h1><span id="title-part1">AI</span> <span id="title-part2">BMI Calculator</span></h1>
+            <p id="title-description">Calculate your BMI, compare with celebrities, and get personalized health insights</p>
         </div>
 
         <!-- Main Calculator Grid -->
@@ -455,33 +689,41 @@
             <div class="calculator-card">
                 <h2 class="card-title">
                     <i class="fas fa-calculator"></i>
-                    Calculate Your BMI
+                    <span id="calc-title">Calculate Your BMI</span>
                 </h2>
 
                 <div class="input-group">
-                    <label>Height (cm)</label>
+                    <label id="height-label">Height (cm)</label>
                     <div class="input-wrapper">
                         <i class="fas fa-ruler-vertical"></i>
-                        <input type="number" id="height" value="170" placeholder="Enter height">
+                        <input type="number" id="height" value="170" placeholder="e.g., 170" step="any">
+                    </div>
+                    <div class="quick-note">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="height-note">Normal range: 50 - 300 cm</span>
                     </div>
                 </div>
 
                 <div class="input-group">
-                    <label>Weight (kg)</label>
+                    <label id="weight-label">Weight (kg)</label>
                     <div class="input-wrapper">
                         <i class="fas fa-weight"></i>
-                        <input type="number" id="weight" value="70" placeholder="Enter weight">
+                        <input type="number" id="weight" value="70" placeholder="e.g., 70" step="any">
+                    </div>
+                    <div class="quick-note">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="weight-note">Normal range: 20 - 500 kg</span>
                     </div>
                 </div>
 
                 <div class="input-group">
-                    <label>Ethnicity</label>
+                    <label id="ethnicity-label">Ethnicity</label>
                     <div class="input-wrapper">
                         <i class="fas fa-globe"></i>
                         <select id="ethnicity">
-                            <option value="asian">Asian</option>
-                            <option value="european">European</option>
-                            <option value="african">African</option>
+                            <option value="asian" id="ethnicity-asian">Asian</option>
+                            <option value="european" id="ethnicity-european">European</option>
+                            <option value="african" id="ethnicity-african">African</option>
                         </select>
                     </div>
                 </div>
@@ -489,10 +731,10 @@
                 <!-- BMI Scale -->
                 <div class="bmi-scale">
                     <div class="scale-labels">
-                        <span>Under</span>
-                        <span>Normal</span>
-                        <span>Over</span>
-                        <span>Obese</span>
+                        <span id="scale-under">Under</span>
+                        <span id="scale-normal">Normal</span>
+                        <span id="scale-over">Over</span>
+                        <span id="scale-obese">Obese</span>
                     </div>
                     <div class="scale-bar">
                         <div class="scale-indicator" id="bmiIndicator" style="left: 50%;"></div>
@@ -501,7 +743,10 @@
 
                 <!-- Result Card -->
                 <div class="result-card" id="resultCard">
-                    <span class="result-badge" id="resultBadge">YOUR BMI</span>
+                    <div class="result-header">
+                        <span class="result-badge" id="resultBadge">YOUR BMI</span>
+                        <span id="result-date">Just now</span>
+                    </div>
                     <div class="result-number" id="bmiValue">22.5</div>
                     <div class="result-category" id="bmiCategory">Normal Weight</div>
                     <div class="result-advice" id="bmiAdvice">
@@ -514,7 +759,7 @@
             <div class="calculator-card">
                 <h2 class="card-title">
                     <i class="fas fa-star"></i>
-                    Compare with Celebrities
+                    <span id="celeb-title">Compare with Celebrities</span>
                 </h2>
 
                 <div class="celebrity-grid">
@@ -525,8 +770,8 @@
                         </div>
                         <div class="celebrity-name">Cristiano Ronaldo</div>
                         <div class="celebrity-bmi">BMI: 24.2</div>
-                        <div class="celebrity-category">Athletic</div>
-                        <button class="compare-btn">Compare</button>
+                        <div class="celebrity-category" id="celeb-ronaldo-cat">Athletic</div>
+                        <button class="compare-btn" id="compare-ronaldo-btn">Compare</button>
                     </div>
 
                     <!-- Dwayne Johnson -->
@@ -536,8 +781,8 @@
                         </div>
                         <div class="celebrity-name">Dwayne Johnson</div>
                         <div class="celebrity-bmi">BMI: 30.5</div>
-                        <div class="celebrity-category">Muscular</div>
-                        <button class="compare-btn">Compare</button>
+                        <div class="celebrity-category" id="celeb-rock-cat">Muscular</div>
+                        <button class="compare-btn" id="compare-rock-btn">Compare</button>
                     </div>
 
                     <!-- LeBron James -->
@@ -547,8 +792,8 @@
                         </div>
                         <div class="celebrity-name">LeBron James</div>
                         <div class="celebrity-bmi">BMI: 26.3</div>
-                        <div class="celebrity-category">Athletic</div>
-                        <button class="compare-btn">Compare</button>
+                        <div class="celebrity-category" id="celeb-lebron-cat">Athletic</div>
+                        <button class="compare-btn" id="compare-lebron-btn">Compare</button>
                     </div>
 
                     <!-- Serena Williams -->
@@ -558,8 +803,8 @@
                         </div>
                         <div class="celebrity-name">Serena Williams</div>
                         <div class="celebrity-bmi">BMI: 25.8</div>
-                        <div class="celebrity-category">Athletic</div>
-                        <button class="compare-btn">Compare</button>
+                        <div class="celebrity-category" id="celeb-serena-cat">Athletic</div>
+                        <button class="compare-btn" id="compare-serena-btn">Compare</button>
                     </div>
 
                     <!-- Michael Phelps -->
@@ -569,8 +814,8 @@
                         </div>
                         <div class="celebrity-name">Michael Phelps</div>
                         <div class="celebrity-bmi">BMI: 23.5</div>
-                        <div class="celebrity-category">Fit</div>
-                        <button class="compare-btn">Compare</button>
+                        <div class="celebrity-category" id="celeb-phelps-cat">Fit</div>
+                        <button class="compare-btn" id="compare-phelps-btn">Compare</button>
                     </div>
 
                     <!-- Usain Bolt -->
@@ -580,8 +825,8 @@
                         </div>
                         <div class="celebrity-name">Usain Bolt</div>
                         <div class="celebrity-bmi">BMI: 24.8</div>
-                        <div class="celebrity-category">Athletic</div>
-                        <button class="compare-btn">Compare</button>
+                        <div class="celebrity-category" id="celeb-bolt-cat">Athletic</div>
+                        <button class="compare-btn" id="compare-bolt-btn">Compare</button>
                     </div>
                 </div>
 
@@ -592,97 +837,119 @@
             </div>
         </div>
 
-        <!-- Progress Chart -->
-        <div class="chart-container">
-            <h2 style="margin-bottom: 20px;">Your Progress</h2>
-            <canvas id="bmiChart"></canvas>
+        <!-- Formula Section -->
+        <div class="formula-section">
+            <h2 id="formula-title">BMI Formula & Explanation</h2>
+            
+            <div class="formula-box">
+                <div class="formula-title" id="formula-subtitle">The Standard Formula</div>
+                <div class="formula-main">BMI = weight (kg) / [height (m)]²</div>
+                
+                <div class="formula-explanation">
+                    <div class="explanation-item">
+                        <h4 id="explain-weight">Weight (kg)</h4>
+                        <p id="explain-weight-text">Your body mass in kilograms. 1 kg = 2.20462 lbs</p>
+                    </div>
+                    <div class="explanation-item">
+                        <h4 id="explain-height">Height (m)</h4>
+                        <p id="explain-height-text">Your height in meters. To convert cm to m, divide by 100</p>
+                    </div>
+                    <div class="explanation-item">
+                        <h4 id="explain-square">² (Square)</h4>
+                        <p id="explain-square-text">Height multiplied by itself. This accounts for body surface area</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 40px 0 20px;" id="example-title">Step-by-Step Example</h3>
+            
+            <div class="formula-box" style="background: var(--bg-primary);">
+                <p style="margin-bottom: 15px;" id="example-text">For a person who is 170 cm tall and weighs 70 kg:</p>
+                <div style="font-size: 1.2rem; line-height: 2;">
+                    <div>1. <span id="step1">Convert height to meters:</span> 170 cm ÷ 100 = <strong>1.7 m</strong></div>
+                    <div>2. <span id="step2">Square the height:</span> 1.7 × 1.7 = <strong>2.89 m²</strong></div>
+                    <div>3. <span id="step3">Divide weight by squared height:</span> 70 ÷ 2.89 = <strong>24.2 BMI</strong></div>
+                </div>
+            </div>
+
+            <h3 style="margin: 40px 0 20px;" id="ethnicity-table-title">BMI Categories by Ethnicity</h3>
+            
+            <table class="ethnicity-table">
+                <thead>
+                    <tr>
+                        <th id="table-category">Category</th>
+                        <th id="table-asian">Asian</th>
+                        <th id="table-european">European</th>
+                        <th id="table-african">African</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="cat-under">Underweight</td>
+                        <td>&lt; 18.5</td>
+                        <td>&lt; 18.5</td>
+                        <td>&lt; 18.5</td>
+                    </tr>
+                    <tr style="background: var(--success-bg); color: var(--success-text);">
+                        <td id="cat-normal">Normal weight</td>
+                        <td>18.5 - 23.0</td>
+                        <td>18.5 - 25.0</td>
+                        <td>18.5 - 26.0</td>
+                    </tr>
+                    <tr style="background: var(--warning-bg); color: var(--warning-text);">
+                        <td id="cat-over">Overweight</td>
+                        <td>23.0 - 27.5</td>
+                        <td>25.0 - 30.0</td>
+                        <td>26.0 - 31.0</td>
+                    </tr>
+                    <tr style="background: var(--danger-bg); color: var(--danger-text);">
+                        <td id="cat-obese">Obese</td>
+                        <td>&gt; 27.5</td>
+                        <td>&gt; 30.0</td>
+                        <td>&gt; 31.0</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
 
         <!-- Article Section for SEO -->
         <div class="article-section" id="article">
-            <h2>Understanding BMI: A Complete Guide with Celebrity Comparisons</h2>
+            <h2 id="article-title">Understanding BMI: The Science Behind the Numbers</h2>
             
             <div class="article-content">
-                <h3>What is BMI and Why Does Ethnicity Matter?</h3>
-                <p>Body Mass Index (BMI) is a simple measurement that uses your height and weight to estimate body fat. However, research shows that BMI interpretation should vary by ethnicity due to differences in body composition, muscle mass, and fat distribution.</p>
+                <h3 id="article-sub1">What is Body Mass Index?</h3>
+                <p id="article-p1">Body Mass Index (BMI) is a simple calculation using a person's height and weight. The formula is weight in kilograms divided by height in meters squared. BMI is a screening tool that can indicate whether a person is underweight, healthy weight, overweight, or obese.</p>
 
-                <h3>BMI Categories by Ethnicity</h3>
-                <table class="ethnicity-table">
-                    <thead>
-                        <tr>
-                            <th>Category</th>
-                            <th>Asian</th>
-                            <th>European</th>
-                            <th>African</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Underweight</td>
-                            <td>< 18.5</td>
-                            <td>< 18.5</td>
-                            <td>< 18.5</td>
-                        </tr>
-                        <tr>
-                            <td>Normal</td>
-                            <td>18.5 - 23.0</td>
-                            <td>18.5 - 25.0</td>
-                            <td>18.5 - 26.0</td>
-                        </tr>
-                        <tr>
-                            <td>Overweight</td>
-                            <td>23.0 - 27.5</td>
-                            <td>25.0 - 30.0</td>
-                            <td>26.0 - 31.0</td>
-                        </tr>
-                        <tr>
-                            <td>Obese</td>
-                            <td>> 27.5</td>
-                            <td>> 30.0</td>
-                            <td>> 31.0</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <h3 id="article-sub2">Why BMI Matters for Your Health</h3>
+                <p id="article-p2">Research shows that BMI correlates with body fat and health risks. People with higher BMIs are at increased risk for heart disease, high blood pressure, type 2 diabetes, and certain cancers. However, BMI is just one indicator - factors like muscle mass, age, gender, and ethnicity also matter.</p>
 
-                <h3>Celebrity BMI Analysis</h3>
-                <p>Let's analyze the BMI of famous athletes and understand what their numbers mean:</p>
+                <h3 id="article-sub3">The Importance of Ethnicity in BMI</h3>
+                <p id="article-p3">Different ethnicities have different body compositions and health risks at the same BMI:</p>
                 
-                <ul style="margin: 20px 0 20px 40px;">
-                    <li><strong>Cristiano Ronaldo (24.2):</strong> Despite having a "normal" BMI, Ronaldo has only 7% body fat due to high muscle mass.</li>
-                    <li><strong>Dwayne Johnson (30.5):</strong> Classified as "obese" by standard charts, but actually has very low body fat due to muscle.</li>
-                    <li><strong>Serena Williams (25.8):</strong> In the "overweight" category but is one of the fittest athletes in the world.</li>
-                    <li><strong>Michael Phelps (23.5):</strong> Perfect BMI for a swimmer, with long limbs and low body fat.</li>
+                <ul>
+                    <li id="article-li1"><strong>Asian populations:</strong> Higher health risks at lower BMIs due to more body fat at the same weight</li>
+                    <li id="article-li2"><strong>European populations:</strong> Standard WHO categories apply well</li>
+                    <li id="article-li3"><strong>African populations:</strong> More muscle mass and bone density, allowing slightly higher normal range</li>
                 </ul>
 
-                <h3>Why Athletes Have Different BMI Standards</h3>
-                <p>Muscle weighs more than fat. Athletes often have higher BMIs despite being incredibly fit. This is why our calculator includes:</p>
-                <ul style="margin: 20px 0 20px 40px;">
-                    <li>Ethnicity-specific categories</li>
-                    <li>Athlete mode for muscular individuals</li>
-                    <li>Celebrity comparisons for context</li>
-                </ul>
+                <h3 id="article-sub4">Limitations of BMI</h3>
+                <p id="article-p4">BMI doesn't distinguish between muscle and fat. Athletes like Dwayne Johnson have high BMIs but low body fat. Elderly people may have normal BMIs but low muscle mass. That's why we provide celebrity comparisons - to give context to your numbers.</p>
 
-                <h3>Tips for Healthy BMI Management</h3>
-                <p>Based on your BMI category, here are science-backed recommendations:</p>
-                <ul style="margin: 20px 0 20px 40px;">
-                    <li><strong>Underweight:</strong> Focus on protein-rich foods and strength training</li>
-                    <li><strong>Normal:</strong> Maintain with balanced diet and regular cardio</li>
-                    <li><strong>Overweight:</strong> Increase activity and monitor portions</li>
-                    <li><strong>Obese:</strong> Consult healthcare provider for personalized plan</li>
-                </ul>
+                <h3 id="article-sub5">How to Use This Calculator</h3>
+                <p id="article-p5">Simply enter your height and weight, select your ethnicity, and instantly see your BMI category. Compare with celebrities to understand how your body composition relates to athletes and public figures. Use the information to set realistic health goals.</p>
             </div>
         </div>
 
         <!-- Back to Home -->
         <div style="text-align: center; margin: 40px 0;">
-            <a href="index.html" class="back-home">
-                <i class="fas fa-arrow-left"></i> Back to Home
+            <a href="index.html" class="back-home" id="back-home">
+                <i class="fas fa-arrow-left"></i> <span id="back-text">Back to Home</span>
             </a>
         </div>
     </div>
 
     <script>
-        // Theme Toggle
+        // ========== THEME TOGGLE ==========
         function toggleTheme() {
             const currentTheme = document.documentElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -692,20 +959,565 @@
             icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
         }
 
-        // BMI Calculation
-        function calculateBMI() {
-            const height = parseFloat(document.getElementById('height').value) / 100;
-            const weight = parseFloat(document.getElementById('weight').value);
-            const ethnicity = document.getElementById('ethnicity').value;
+        // ========== 5 NGÔN NGỮ: ANH, VIỆT, PHÁP, ĐỨC, TRUNG ==========
+        const translations = {
+            // TIẾNG ANH
+            en: {
+                'logo': 'AI Health Hub',
+                'nav-home': 'Home',
+                'nav-bmi': 'BMI Calculator',
+                'nav-converter': 'Unit Converter',
+                'title-part1': 'AI',
+                'title-part2': 'BMI Calculator',
+                'title-description': 'Calculate your BMI, compare with celebrities, and get personalized health insights',
+                'calc-title': 'Calculate Your BMI',
+                'height-label': 'Height (cm)',
+                'weight-label': 'Weight (kg)',
+                'ethnicity-label': 'Ethnicity',
+                'ethnicity-asian': 'Asian',
+                'ethnicity-european': 'European',
+                'ethnicity-african': 'African',
+                'height-note': 'Normal range: 50 - 300 cm',
+                'weight-note': 'Normal range: 20 - 500 kg',
+                'scale-under': 'Under',
+                'scale-normal': 'Normal',
+                'scale-over': 'Over',
+                'scale-obese': 'Obese',
+                'result-badge': 'YOUR BMI',
+                'result-date': 'Just now',
+                'celeb-title': 'Compare with Celebrities',
+                'celeb-ronaldo-cat': 'Athletic',
+                'celeb-rock-cat': 'Muscular',
+                'celeb-lebron-cat': 'Athletic',
+                'celeb-serena-cat': 'Athletic',
+                'celeb-phelps-cat': 'Fit',
+                'celeb-bolt-cat': 'Athletic',
+                'formula-title': 'BMI Formula & Explanation',
+                'formula-subtitle': 'The Standard Formula',
+                'explain-weight': 'Weight (kg)',
+                'explain-weight-text': 'Your body mass in kilograms. 1 kg = 2.20462 lbs',
+                'explain-height': 'Height (m)',
+                'explain-height-text': 'Your height in meters. To convert cm to m, divide by 100',
+                'explain-square': '² (Square)',
+                'explain-square-text': 'Height multiplied by itself. This accounts for body surface area',
+                'example-title': 'Step-by-Step Example',
+                'example-text': 'For a person who is 170 cm tall and weighs 70 kg:',
+                'step1': 'Convert height to meters:',
+                'step2': 'Square the height:',
+                'step3': 'Divide weight by squared height:',
+                'ethnicity-table-title': 'BMI Categories by Ethnicity',
+                'table-category': 'Category',
+                'table-asian': 'Asian',
+                'table-european': 'European',
+                'table-african': 'African',
+                'cat-under': 'Underweight',
+                'cat-normal': 'Normal weight',
+                'cat-over': 'Overweight',
+                'cat-obese': 'Obese',
+                'article-title': 'Understanding BMI: The Science Behind the Numbers',
+                'article-sub1': 'What is Body Mass Index?',
+                'article-p1': 'Body Mass Index (BMI) is a simple calculation using a person\'s height and weight. The formula is weight in kilograms divided by height in meters squared. BMI is a screening tool that can indicate whether a person is underweight, healthy weight, overweight, or obese.',
+                'article-sub2': 'Why BMI Matters for Your Health',
+                'article-p2': 'Research shows that BMI correlates with body fat and health risks. People with higher BMIs are at increased risk for heart disease, high blood pressure, type 2 diabetes, and certain cancers. However, BMI is just one indicator - factors like muscle mass, age, gender, and ethnicity also matter.',
+                'article-sub3': 'The Importance of Ethnicity in BMI',
+                'article-p3': 'Different ethnicities have different body compositions and health risks at the same BMI:',
+                'article-li1': '<strong>Asian populations:</strong> Higher health risks at lower BMIs due to more body fat at the same weight',
+                'article-li2': '<strong>European populations:</strong> Standard WHO categories apply well',
+                'article-li3': '<strong>African populations:</strong> More muscle mass and bone density, allowing slightly higher normal range',
+                'article-sub4': 'Limitations of BMI',
+                'article-p4': 'BMI doesn\'t distinguish between muscle and fat. Athletes like Dwayne Johnson have high BMIs but low body fat. Elderly people may have normal BMIs but low muscle mass. That\'s why we provide celebrity comparisons - to give context to your numbers.',
+                'article-sub5': 'How to Use This Calculator',
+                'article-p5': 'Simply enter your height and weight, select your ethnicity, and instantly see your BMI category. Compare with celebrities to understand how your body composition relates to athletes and public figures. Use the information to set realistic health goals.',
+                'back-text': 'Back to Home',
+                'compare-similar': 'You have a similar BMI to {name}! Both around {bmi}.',
+                'compare-higher': 'Your BMI is {diff} points higher than {name}. {message}',
+                'compare-lower': 'Your BMI is {diff} points lower than {name}. {message}',
+                'compare-higher-message1': 'Consider their fitness routine!',
+                'compare-higher-message2': 'You\'re close to their level!',
+                'compare-lower-message1': 'Great job!',
+                'compare-lower-message2': 'You\'re almost there!',
+                'comparison-result': 'Comparison Result',
+                'underweight-advice': 'Consider consulting a nutritionist. Focus on protein-rich foods and strength training.',
+                'normal-advice': 'Great! Maintain your healthy lifestyle with balanced diet and regular exercise.',
+                'overweight-advice': 'Consider increasing physical activity and monitoring portion sizes.',
+                'obese-advice': 'Please consult a healthcare provider for personalized guidance.'
+            },
+            
+            // TIẾNG VIỆT
+            vi: {
+                'logo': 'AI Sức Khỏe',
+                'nav-home': 'Trang Chủ',
+                'nav-bmi': 'Tính BMI',
+                'nav-converter': 'Đổi Đơn Vị',
+                'title-part1': 'AI',
+                'title-part2': 'Tính BMI',
+                'title-description': 'Tính chỉ số BMI, so sánh với người nổi tiếng và nhận tư vấn sức khỏe',
+                'calc-title': 'Tính BMI Của Bạn',
+                'height-label': 'Chiều cao (cm)',
+                'weight-label': 'Cân nặng (kg)',
+                'ethnicity-label': 'Chủng tộc',
+                'ethnicity-asian': 'Châu Á',
+                'ethnicity-european': 'Châu Âu',
+                'ethnicity-african': 'Châu Phi',
+                'height-note': 'Khoảng bình thường: 50 - 300 cm',
+                'weight-note': 'Khoảng bình thường: 20 - 500 kg',
+                'scale-under': 'Gầy',
+                'scale-normal': 'Bình thường',
+                'scale-over': 'Thừa cân',
+                'scale-obese': 'Béo phì',
+                'result-badge': 'BMI CỦA BẠN',
+                'result-date': 'Vừa xong',
+                'celeb-title': 'So sánh với người nổi tiếng',
+                'celeb-ronaldo-cat': 'Vận động viên',
+                'celeb-rock-cat': 'Cơ bắp',
+                'celeb-lebron-cat': 'Vận động viên',
+                'celeb-serena-cat': 'Vận động viên',
+                'celeb-phelps-cat': 'Khỏe mạnh',
+                'celeb-bolt-cat': 'Vận động viên',
+                'formula-title': 'Công thức BMI & Giải thích',
+                'formula-subtitle': 'Công thức chuẩn',
+                'explain-weight': 'Cân nặng (kg)',
+                'explain-weight-text': 'Khối lượng cơ thể tính bằng kg. 1 kg = 2.20462 lbs',
+                'explain-height': 'Chiều cao (m)',
+                'explain-height-text': 'Chiều cao tính bằng mét. Đổi cm sang m: chia cho 100',
+                'explain-square': '² (Bình phương)',
+                'explain-square-text': 'Chiều cao nhân với chính nó. Đại diện cho diện tích bề mặt cơ thể',
+                'example-title': 'Ví dụ từng bước',
+                'example-text': 'Ví dụ: người cao 170 cm, nặng 70 kg:',
+                'step1': 'Đổi chiều cao sang mét:',
+                'step2': 'Bình phương chiều cao:',
+                'step3': 'Chia cân nặng cho bình phương chiều cao:',
+                'ethnicity-table-title': 'Phân loại BMI theo chủng tộc',
+                'table-category': 'Phân loại',
+                'table-asian': 'Châu Á',
+                'table-european': 'Châu Âu',
+                'table-african': 'Châu Phi',
+                'cat-under': 'Thiếu cân',
+                'cat-normal': 'Bình thường',
+                'cat-over': 'Thừa cân',
+                'cat-obese': 'Béo phì',
+                'article-title': 'Hiểu về BMI: Khoa học đằng sau những con số',
+                'article-sub1': 'Chỉ số khối cơ thể là gì?',
+                'article-p1': 'Chỉ số khối cơ thể (BMI) là một phép tính đơn giản sử dụng chiều cao và cân nặng. Công thức là cân nặng (kg) chia cho bình phương chiều cao (m). BMI là công cụ sàng lọc để xác định thiếu cân, bình thường, thừa cân hay béo phì.',
+                'article-sub2': 'Tại sao BMI quan trọng với sức khỏe?',
+                'article-p2': 'Nghiên cứu cho thấy BMI tương quan với mỡ cơ thể và nguy cơ sức khỏe. Người có BMI cao có nguy cơ mắc bệnh tim, huyết áp cao, tiểu đường type 2 và một số bệnh ung thư. Tuy nhiên, BMI chỉ là một chỉ số - các yếu tố như khối cơ, tuổi tác, giới tính và chủng tộc cũng quan trọng.',
+                'article-sub3': 'Tầm quan trọng của chủng tộc trong BMI',
+                'article-p3': 'Các chủng tộc khác nhau có thành phần cơ thể và nguy cơ sức khỏe khác nhau ở cùng một BMI:',
+                'article-li1': '<strong>Người Châu Á:</strong> Nguy cơ sức khỏe cao hơn ở BMI thấp hơn do nhiều mỡ cơ thể hơn',
+                'article-li2': '<strong>Người Châu Âu:</strong> Phù hợp với tiêu chuẩn WHO',
+                'article-li3': '<strong>Người Châu Phi:</strong> Nhiều khối cơ và mật độ xương hơn, cho phép ngưỡng bình thường cao hơn',
+                'article-sub4': 'Hạn chế của BMI',
+                'article-p4': 'BMI không phân biệt giữa cơ và mỡ. Vận động viên như Dwayne Johnson có BMI cao nhưng tỷ lệ mỡ thấp. Người già có thể BMI bình thường nhưng yếu cơ. Đó là lý do chúng tôi cung cấp so sánh với người nổi tiếng - để đặt chỉ số của bạn vào bối cảnh thực tế.',
+                'article-sub5': 'Cách sử dụng máy tính này',
+                'article-p5': 'Chỉ cần nhập chiều cao và cân nặng, chọn chủng tộc, và xem kết quả BMI ngay lập tức. So sánh với người nổi tiếng để hiểu cơ thể bạn liên quan thế nào với vận động viên. Sử dụng thông tin để đặt mục tiêu sức khỏe thực tế.',
+                'back-text': 'Quay lại Trang chủ',
+                'compare-similar': 'Bạn có BMI tương tự {name}! Cả hai đều khoảng {bmi}.',
+                'compare-higher': 'BMI của bạn cao hơn {name} {diff} điểm. {message}',
+                'compare-lower': 'BMI của bạn thấp hơn {name} {diff} điểm. {message}',
+                'compare-higher-message1': 'Hãy học hỏi chế độ tập luyện của họ!',
+                'compare-higher-message2': 'Bạn gần bằng họ rồi!',
+                'compare-lower-message1': 'Tuyệt vời!',
+                'compare-lower-message2': 'Sắp bằng họ rồi!',
+                'comparison-result': 'Kết quả so sánh',
+                'underweight-advice': 'Nên tham khảo ý kiến chuyên gia dinh dưỡng. Tập trung vào thực phẩm giàu protein và tập luyện sức mạnh.',
+                'normal-advice': 'Tuyệt vời! Duy trì lối sống lành mạnh với chế độ ăn cân bằng và tập thể dục đều đặn.',
+                'overweight-advice': 'Nên tăng cường hoạt động thể chất và kiểm soát khẩu phần ăn.',
+                'obese-advice': 'Vui lòng tham khảo ý kiến bác sĩ để được tư vấn cá nhân.'
+            },
+            
+            // TIẾNG PHÁP
+            fr: {
+                'logo': 'AI Santé Hub',
+                'nav-home': 'Accueil',
+                'nav-bmi': 'Calcul IMC',
+                'nav-converter': 'Convertisseur',
+                'title-part1': 'IA',
+                'title-part2': 'Calcul IMC',
+                'title-description': 'Calculez votre IMC, comparez avec des célébrités et obtenez des conseils personnalisés',
+                'calc-title': 'Calculez votre IMC',
+                'height-label': 'Taille (cm)',
+                'weight-label': 'Poids (kg)',
+                'ethnicity-label': 'Ethnie',
+                'ethnicity-asian': 'Asiatique',
+                'ethnicity-european': 'Européen',
+                'ethnicity-african': 'Africain',
+                'height-note': 'Plage normale: 50 - 300 cm',
+                'weight-note': 'Plage normale: 20 - 500 kg',
+                'scale-under': 'Maigre',
+                'scale-normal': 'Normal',
+                'scale-over': 'Surpoids',
+                'scale-obese': 'Obèse',
+                'result-badge': 'VOTRE IMC',
+                'result-date': 'À l\'instant',
+                'celeb-title': 'Comparez avec des célébrités',
+                'celeb-ronaldo-cat': 'Athlétique',
+                'celeb-rock-cat': 'Musclé',
+                'celeb-lebron-cat': 'Athlétique',
+                'celeb-serena-cat': 'Athlétique',
+                'celeb-phelps-cat': 'En forme',
+                'celeb-bolt-cat': 'Athlétique',
+                'formula-title': 'Formule IMC et explication',
+                'formula-subtitle': 'La formule standard',
+                'explain-weight': 'Poids (kg)',
+                'explain-weight-text': 'Votre masse corporelle en kilogrammes. 1 kg = 2,20462 lbs',
+                'explain-height': 'Taille (m)',
+                'explain-height-text': 'Votre taille en mètres. Pour convertir cm en m, divisez par 100',
+                'explain-square': '² (Carré)',
+                'explain-square-text': 'La taille multipliée par elle-même. Cela représente la surface corporelle',
+                'example-title': 'Exemple étape par étape',
+                'example-text': 'Pour une personne mesurant 170 cm et pesant 70 kg:',
+                'step1': 'Convertir la taille en mètres:',
+                'step2': 'Mettre la taille au carré:',
+                'step3': 'Diviser le poids par la taille au carré:',
+                'ethnicity-table-title': 'Catégories d\'IMC par ethnie',
+                'table-category': 'Catégorie',
+                'table-asian': 'Asiatique',
+                'table-european': 'Européen',
+                'table-african': 'Africain',
+                'cat-under': 'Insuffisance pondérale',
+                'cat-normal': 'Poids normal',
+                'cat-over': 'Surpoids',
+                'cat-obese': 'Obésité',
+                'article-title': 'Comprendre l\'IMC: La science derrière les chiffres',
+                'article-sub1': 'Qu\'est-ce que l\'indice de masse corporelle?',
+                'article-p1': 'L\'indice de masse corporelle (IMC) est un calcul simple utilisant la taille et le poids d\'une personne. La formule est le poids en kilogrammes divisé par la taille en mètres au carré. L\'IMC est un outil de dépistage qui peut indiquer si une personne a un poids insuffisant, un poids santé, un surpoids ou une obésité.',
+                'article-sub2': 'Pourquoi l\'IMC est important pour votre santé',
+                'article-p2': 'Les recherches montrent que l\'IMC est en corrélation avec la graisse corporelle et les risques pour la santé. Les personnes ayant un IMC plus élevé ont un risque accru de maladies cardiaques, d\'hypertension artérielle, de diabète de type 2 et de certains cancers.',
+                'article-sub3': 'L\'importance de l\'ethnie dans l\'IMC',
+                'article-p3': 'Différentes ethnies ont différentes compositions corporelles et risques pour la santé avec le même IMC:',
+                'article-li1': '<strong>Populations asiatiques:</strong> Risques pour la santé plus élevés à des IMC plus bas en raison d\'une masse grasse plus importante',
+                'article-li2': '<strong>Populations européennes:</strong> Les catégories standard de l\'OMS s\'appliquent bien',
+                'article-li3': '<strong>Populations africaines:</strong> Plus de masse musculaire et de densité osseuse, permettant une plage normale légèrement plus élevée',
+                'article-sub4': 'Limites de l\'IMC',
+                'article-p4': 'L\'IMC ne fait pas la distinction entre le muscle et la graisse. Des athlètes comme Dwayne Johnson ont un IMC élevé mais peu de graisse corporelle.',
+                'article-sub5': 'Comment utiliser ce calculateur',
+                'article-p5': 'Entrez simplement votre taille et votre poids, sélectionnez votre ethnie, et voyez instantanément votre catégorie d\'IMC.',
+                'back-text': 'Retour à l\'accueil',
+                'compare-similar': 'Vous avez un IMC similaire à {name}! Tous les deux autour de {bmi}.',
+                'compare-higher': 'Votre IMC est {diff} points plus élevé que {name}. {message}',
+                'compare-lower': 'Votre IMC est {diff} points plus bas que {name}. {message}',
+                'compare-higher-message1': 'Considérez leur routine de fitness!',
+                'compare-higher-message2': 'Vous êtes proche de leur niveau!',
+                'compare-lower-message1': 'Bon travail!',
+                'compare-lower-message2': 'Vous y êtes presque!',
+                'comparison-result': 'Résultat de la comparaison',
+                'underweight-advice': 'Envisagez de consulter un nutritionniste. Concentrez-vous sur les aliments riches en protéines et la musculation.',
+                'normal-advice': 'Super! Maintenez votre mode de vie sain avec une alimentation équilibrée et de l\'exercice régulier.',
+                'overweight-advice': 'Envisagez d\'augmenter l\'activité physique et de contrôler les portions.',
+                'obese-advice': 'Veuillez consulter un professionnel de santé pour des conseils personnalisés.'
+            },
+            
+            // TIẾNG ĐỨC
+            de: {
+                'logo': 'KI Gesundheitszentrum',
+                'nav-home': 'Startseite',
+                'nav-bmi': 'BMI-Rechner',
+                'nav-converter': 'Umrechner',
+                'title-part1': 'KI',
+                'title-part2': 'BMI-Rechner',
+                'title-description': 'Berechnen Sie Ihren BMI, vergleichen Sie mit Prominenten und erhalten Sie personalisierte Gesundheitsratschläge',
+                'calc-title': 'Berechnen Sie Ihren BMI',
+                'height-label': 'Größe (cm)',
+                'weight-label': 'Gewicht (kg)',
+                'ethnicity-label': 'Ethnizität',
+                'ethnicity-asian': 'Asiatisch',
+                'ethnicity-european': 'Europäisch',
+                'ethnicity-african': 'Afrikanisch',
+                'height-note': 'Normalbereich: 50 - 300 cm',
+                'weight-note': 'Normalbereich: 20 - 500 kg',
+                'scale-under': 'Unter',
+                'scale-normal': 'Normal',
+                'scale-over': 'Über',
+                'scale-obese': 'Adipös',
+                'result-badge': 'IHR BMI',
+                'result-date': 'Gerade eben',
+                'celeb-title': 'Vergleichen Sie mit Prominenten',
+                'celeb-ronaldo-cat': 'Athletisch',
+                'celeb-rock-cat': 'Muskulös',
+                'celeb-lebron-cat': 'Athletisch',
+                'celeb-serena-cat': 'Athletisch',
+                'celeb-phelps-cat': 'Fit',
+                'celeb-bolt-cat': 'Athletisch',
+                'formula-title': 'BMI-Formel & Erklärung',
+                'formula-subtitle': 'Die Standardformel',
+                'explain-weight': 'Gewicht (kg)',
+                'explain-weight-text': 'Ihre Körpermasse in Kilogramm. 1 kg = 2,20462 lbs',
+                'explain-height': 'Größe (m)',
+                'explain-height-text': 'Ihre Größe in Metern. Um cm in m umzurechnen, teilen Sie durch 100',
+                'explain-square': '² (Quadrat)',
+                'explain-square-text': 'Größe mit sich selbst multipliziert. Dies berücksichtigt die Körperoberfläche',
+                'example-title': 'Schritt-für-Schritt-Beispiel',
+                'example-text': 'Für eine Person, die 170 cm groß ist und 70 kg wiegt:',
+                'step1': 'Größe in Meter umrechnen:',
+                'step2': 'Größe quadrieren:',
+                'step3': 'Gewicht durch quadrierte Größe teilen:',
+                'ethnicity-table-title': 'BMI-Kategorien nach Ethnizität',
+                'table-category': 'Kategorie',
+                'table-asian': 'Asiatisch',
+                'table-european': 'Europäisch',
+                'table-african': 'Afrikanisch',
+                'cat-under': 'Untergewicht',
+                'cat-normal': 'Normalgewicht',
+                'cat-over': 'Übergewicht',
+                'cat-obese': 'Adipositas',
+                'article-title': 'BMI verstehen: Die Wissenschaft hinter den Zahlen',
+                'article-sub1': 'Was ist der Body-Mass-Index?',
+                'article-p1': 'Der Body-Mass-Index (BMI) ist eine einfache Berechnung unter Verwendung von Größe und Gewicht einer Person. Die Formel lautet Gewicht in Kilogramm geteilt durch Körpergröße in Metern zum Quadrat. Der BMI ist ein Screening-Instrument, das anzeigen kann, ob eine Person untergewichtig, normalgewichtig, übergewichtig oder adipös ist.',
+                'article-sub2': 'Warum der BMI für Ihre Gesundheit wichtig ist',
+                'article-p2': 'Die Forschung zeigt, dass der BMI mit Körperfett und Gesundheitsrisiken korreliert. Menschen mit höherem BMI haben ein erhöhtes Risiko für Herzerkrankungen, Bluthochdruck, Typ-2-Diabetes und bestimmte Krebsarten.',
+                'article-sub3': 'Die Bedeutung der Ethnizität beim BMI',
+                'article-p3': 'Verschiedene Ethnien haben unterschiedliche Körperzusammensetzungen und Gesundheitsrisiken bei gleichem BMI:',
+                'article-li1': '<strong>Asiatische Bevölkerungen:</strong> Höhere Gesundheitsrisiken bei niedrigeren BMI aufgrund von mehr Körperfett bei gleichem Gewicht',
+                'article-li2': '<strong>Europäische Bevölkerungen:</strong> Die Standard-WHO-Kategorien gelten gut',
+                'article-li3': '<strong>Afrikanische Bevölkerungen:</strong> Mehr Muskelmasse und Knochendichte, was einen etwas höheren Normalbereich ermöglicht',
+                'article-sub4': 'Grenzen des BMI',
+                'article-p4': 'Der BMI unterscheidet nicht zwischen Muskel und Fett. Sportler wie Dwayne Johnson haben einen hohen BMI, aber wenig Körperfett.',
+                'article-sub5': 'So verwenden Sie diesen Rechner',
+                'article-p5': 'Geben Sie einfach Ihre Größe und Ihr Gewicht ein, wählen Sie Ihre Ethnizität und sehen Sie sofort Ihre BMI-Kategorie.',
+                'back-text': 'Zurück zur Startseite',
+                'compare-similar': 'Sie haben einen ähnlichen BMI wie {name}! Beide etwa {bmi}.',
+                'compare-higher': 'Ihr BMI ist {diff} Punkte höher als {name}. {message}',
+                'compare-lower': 'Ihr BMI ist {diff} Punkte niedriger als {name}. {message}',
+                'compare-higher-message1': 'Ziehen Sie ihre Fitnessroutine in Betracht!',
+                'compare-higher-message2': 'Sie sind nah an ihrem Niveau!',
+                'compare-lower-message1': 'Gute Arbeit!',
+                'compare-lower-message2': 'Sie sind fast da!',
+                'comparison-result': 'Vergleichsergebnis',
+                'underweight-advice': 'Ziehen Sie eine Ernährungsberatung in Betracht. Konzentrieren Sie sich auf proteinreiche Lebensmittel und Krafttraining.',
+                'normal-advice': 'Super! Beibehalten Ihres gesunden Lebensstils mit ausgewogener Ernährung und regelmäßiger Bewegung.',
+                'overweight-advice': 'Erwägen Sie, die körperliche Aktivität zu steigern und die Portionsgrößen zu kontrollieren.',
+                'obese-advice': 'Bitte konsultieren Sie einen Arzt für persönliche Beratung.'
+            },
+            
+            // TIẾNG TRUNG
+            zh: {
+                'logo': 'AI健康中心',
+                'nav-home': '首页',
+                'nav-bmi': 'BMI计算器',
+                'nav-converter': '单位换算',
+                'title-part1': 'AI',
+                'title-part2': 'BMI计算器',
+                'title-description': '计算您的BMI，与名人比较，并获得个性化健康建议',
+                'calc-title': '计算您的BMI',
+                'height-label': '身高 (厘米)',
+                'weight-label': '体重 (公斤)',
+                'ethnicity-label': '种族',
+                'ethnicity-asian': '亚洲人',
+                'ethnicity-european': '欧洲人',
+                'ethnicity-african': '非洲人',
+                'height-note': '正常范围: 50 - 300 厘米',
+                'weight-note': '正常范围: 20 - 500 公斤',
+                'scale-under': '体重过轻',
+                'scale-normal': '正常',
+                'scale-over': '超重',
+                'scale-obese': '肥胖',
+                'result-badge': '您的BMI',
+                'result-date': '刚刚',
+                'celeb-title': '与名人比较',
+                'celeb-ronaldo-cat': '运动员',
+                'celeb-rock-cat': '肌肉型',
+                'celeb-lebron-cat': '运动员',
+                'celeb-serena-cat': '运动员',
+                'celeb-phelps-cat': '健康',
+                'celeb-bolt-cat': '运动员',
+                'formula-title': 'BMI公式与解释',
+                'formula-subtitle': '标准公式',
+                'explain-weight': '体重 (公斤)',
+                'explain-weight-text': '您的体重以公斤为单位。1公斤 = 2.20462磅',
+                'explain-height': '身高 (米)',
+                'explain-height-text': '您的身高以米为单位。要将厘米转换为米，请除以100',
+                'explain-square': '² (平方)',
+                'explain-square-text': '身高乘以自身。这代表身体表面积',
+                'example-title': '分步示例',
+                'example-text': '例如：身高170厘米，体重70公斤的人：',
+                'step1': '将身高转换为米：',
+                'step2': '身高平方：',
+                'step3': '体重除以身高的平方：',
+                'ethnicity-table-title': '按种族划分的BMI分类',
+                'table-category': '分类',
+                'table-asian': '亚洲人',
+                'table-european': '欧洲人',
+                'table-african': '非洲人',
+                'cat-under': '体重过轻',
+                'cat-normal': '正常体重',
+                'cat-over': '超重',
+                'cat-obese': '肥胖',
+                'article-title': '理解BMI：数字背后的科学',
+                'article-sub1': '什么是身体质量指数？',
+                'article-p1': '身体质量指数（BMI）是一个使用身高和体重的简单计算。公式是体重（公斤）除以身高（米）的平方。BMI是一种筛查工具，可以指示一个人是否体重过轻、健康体重、超重或肥胖。',
+                'article-sub2': '为什么BMI对您的健康很重要',
+                'article-p2': '研究表明，BMI与体脂和健康风险相关。BMI较高的人患心脏病、高血压、2型糖尿病和某些癌症的风险增加。',
+                'article-sub3': '种族在BMI中的重要性',
+                'article-p3': '不同的种族在相同的BMI下有不同的身体组成和健康风险：',
+                'article-li1': '<strong>亚洲人群：</strong> 由于相同体重下体脂更多，较低的BMI就会有较高的健康风险',
+                'article-li2': '<strong>欧洲人群：</strong> 标准WHO分类适用良好',
+                'article-li3': '<strong>非洲人群：</strong> 肌肉质量和骨密度更高，允许略高的正常范围',
+                'article-sub4': 'BMI的局限性',
+                'article-p4': 'BMI不区分肌肉和脂肪。像Dwayne Johnson这样的运动员BMI高，但体脂低。',
+                'article-sub5': '如何使用此计算器',
+                'article-p5': '只需输入您的身高和体重，选择您的种族，立即查看您的BMI类别。',
+                'back-text': '返回首页',
+                'compare-similar': '您的BMI与{name}相似！都在{bmi}左右。',
+                'compare-higher': '您的BMI比{name}高{diff}点。{message}',
+                'compare-lower': '您的BMI比{name}低{diff}点。{message}',
+                'compare-higher-message1': '考虑他们的健身计划！',
+                'compare-higher-message2': '您接近他们的水平！',
+                'compare-lower-message1': '做得好！',
+                'compare-lower-message2': '您快达到了！',
+                'comparison-result': '比较结果',
+                'underweight-advice': '考虑咨询营养师。专注于富含蛋白质的食物和力量训练。',
+                'normal-advice': '太棒了！保持健康的生活方式，均衡饮食和定期锻炼。',
+                'overweight-advice': '考虑增加体力活动和控制食量。',
+                'obese-advice': '请咨询医疗保健提供者以获得个性化指导。'
+            }
+        };
 
-            if (!height || !weight || height < 0.5 || weight < 20) {
-                alert('Please enter valid values');
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            document.getElementById('langDropdown').classList.toggle('show');
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            
+            // Update language display
+            const langNames = {
+                'en': 'English', 'vi': 'Tiếng Việt', 'fr': 'Français',
+                'de': 'Deutsch', 'zh': '中文'
+            };
+            document.getElementById('current-lang').textContent = langNames[lang];
+            document.getElementById('langDropdown').classList.remove('show');
+
+            // Get translation for selected language
+            const t = translations[lang];
+            
+            // Update all text elements
+            updateElementText('logo-text', t.logo);
+            updateElementText('nav-home', t['nav-home']);
+            updateElementText('nav-bmi', t['nav-bmi']);
+            updateElementText('nav-converter', t['nav-converter']);
+            updateElementText('title-part1', t['title-part1']);
+            updateElementText('title-part2', t['title-part2']);
+            updateElementText('title-description', t['title-description']);
+            updateElementText('calc-title', t['calc-title']);
+            updateElementText('height-label', t['height-label']);
+            updateElementText('weight-label', t['weight-label']);
+            updateElementText('ethnicity-label', t['ethnicity-label']);
+            updateElementText('ethnicity-asian', t['ethnicity-asian']);
+            updateElementText('ethnicity-european', t['ethnicity-european']);
+            updateElementText('ethnicity-african', t['ethnicity-african']);
+            updateElementText('height-note', t['height-note']);
+            updateElementText('weight-note', t['weight-note']);
+            updateElementText('scale-under', t['scale-under']);
+            updateElementText('scale-normal', t['scale-normal']);
+            updateElementText('scale-over', t['scale-over']);
+            updateElementText('scale-obese', t['scale-obese']);
+            updateElementText('result-badge', t['result-badge']);
+            updateElementText('result-date', t['result-date']);
+            updateElementText('celeb-title', t['celeb-title']);
+            updateElementText('celeb-ronaldo-cat', t['celeb-ronaldo-cat']);
+            updateElementText('celeb-rock-cat', t['celeb-rock-cat']);
+            updateElementText('celeb-lebron-cat', t['celeb-lebron-cat']);
+            updateElementText('celeb-serena-cat', t['celeb-serena-cat']);
+            updateElementText('celeb-phelps-cat', t['celeb-phelps-cat']);
+            updateElementText('celeb-bolt-cat', t['celeb-bolt-cat']);
+            updateElementText('formula-title', t['formula-title']);
+            updateElementText('formula-subtitle', t['formula-subtitle']);
+            updateElementText('explain-weight', t['explain-weight']);
+            updateElementText('explain-weight-text', t['explain-weight-text']);
+            updateElementText('explain-height', t['explain-height']);
+            updateElementText('explain-height-text', t['explain-height-text']);
+            updateElementText('explain-square', t['explain-square']);
+            updateElementText('explain-square-text', t['explain-square-text']);
+            updateElementText('example-title', t['example-title']);
+            updateElementText('example-text', t['example-text']);
+            updateElementText('step1', t['step1']);
+            updateElementText('step2', t['step2']);
+            updateElementText('step3', t['step3']);
+            updateElementText('ethnicity-table-title', t['ethnicity-table-title']);
+            updateElementText('table-category', t['table-category']);
+            updateElementText('table-asian', t['table-asian']);
+            updateElementText('table-european', t['table-european']);
+            updateElementText('table-african', t['table-african']);
+            updateElementText('cat-under', t['cat-under']);
+            updateElementText('cat-normal', t['cat-normal']);
+            updateElementText('cat-over', t['cat-over']);
+            updateElementText('cat-obese', t['cat-obese']);
+            updateElementText('article-title', t['article-title']);
+            updateElementText('article-sub1', t['article-sub1']);
+            updateElementHTML('article-p1', t['article-p1']);
+            updateElementText('article-sub2', t['article-sub2']);
+            updateElementHTML('article-p2', t['article-p2']);
+            updateElementText('article-sub3', t['article-sub3']);
+            updateElementHTML('article-p3', t['article-p3']);
+            updateElementHTML('article-li1', t['article-li1']);
+            updateElementHTML('article-li2', t['article-li2']);
+            updateElementHTML('article-li3', t['article-li3']);
+            updateElementText('article-sub4', t['article-sub4']);
+            updateElementHTML('article-p4', t['article-p4']);
+            updateElementText('article-sub5', t['article-sub5']);
+            updateElementHTML('article-p5', t['article-p5']);
+            updateElementText('back-text', t['back-text']);
+            
+            // Re-calculate BMI to update category text
+            calculateBMI();
+        }
+
+        // Helper function to safely update element text
+        function updateElementText(id, text) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = text || '';
+        }
+
+        // Helper function to safely update element HTML
+        function updateElementHTML(id, html) {
+            const element = document.getElementById(id);
+            if (element) element.innerHTML = html || '';
+        }
+
+        // ========== BMI CALCULATION - NHẬP LIỆU TRƠN TRU ==========
+        function calculateBMI() {
+            // Lấy giá trị, KHÔNG chặn nhập
+            let heightCm = parseFloat(document.getElementById('height').value);
+            let weightKg = parseFloat(document.getElementById('weight').value);
+            
+            // Nếu không phải số hoặc trống, giữ nguyên để người dùng nhập tiếp
+            if (isNaN(heightCm)) {
+                document.getElementById('bmiValue').textContent = '?';
+                document.getElementById('bmiCategory').textContent = '...';
+                document.getElementById('bmiAdvice').textContent = 'Please enter your height';
                 return;
             }
-
+            
+            if (isNaN(weightKg)) {
+                document.getElementById('bmiValue').textContent = '?';
+                document.getElementById('bmiCategory').textContent = '...';
+                document.getElementById('bmiAdvice').textContent = 'Please enter your weight';
+                return;
+            }
+            
+            // KHÔNG tự động sửa giá trị khi đang nhập
+            // Chỉ tính BMI với giá trị hiện tại
+            const height = heightCm / 100;
+            const weight = weightKg;
+            
+            // Tránh chia cho 0
+            if (height <= 0 || weight <= 0) {
+                document.getElementById('bmiValue').textContent = '?';
+                document.getElementById('bmiCategory').textContent = 'Invalid';
+                document.getElementById('bmiAdvice').textContent = 'Height and weight must be positive';
+                return;
+            }
+            
             const bmi = weight / (height * height);
             
             document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+
+            const ethnicity = document.getElementById('ethnicity').value;
+            
+            // Lấy translation hiện tại
+            const t = translations[currentLang];
 
             let category = '';
             let advice = '';
@@ -713,56 +1525,56 @@
 
             if (ethnicity === 'asian') {
                 if (bmi < 18.5) {
-                    category = 'Underweight';
-                    advice = 'Consider consulting a nutritionist. Focus on protein-rich foods.';
+                    category = t['cat-under'];
+                    advice = t['underweight-advice'];
                     indicatorPosition = 12.5;
                 } else if (bmi < 23) {
-                    category = 'Normal weight';
-                    advice = 'Great! Maintain your healthy lifestyle.';
+                    category = t['cat-normal'];
+                    advice = t['normal-advice'];
                     indicatorPosition = 37.5;
                 } else if (bmi < 27.5) {
-                    category = 'Overweight';
-                    advice = 'Consider increasing physical activity.';
+                    category = t['cat-over'];
+                    advice = t['overweight-advice'];
                     indicatorPosition = 62.5;
                 } else {
-                    category = 'Obese';
-                    advice = 'Please consult a healthcare provider.';
+                    category = t['cat-obese'];
+                    advice = t['obese-advice'];
                     indicatorPosition = 87.5;
                 }
             } else if (ethnicity === 'european') {
                 if (bmi < 18.5) {
-                    category = 'Underweight';
-                    advice = 'Consider nutrient-dense foods.';
+                    category = t['cat-under'];
+                    advice = t['underweight-advice'];
                     indicatorPosition = 12.5;
                 } else if (bmi < 25) {
-                    category = 'Normal weight';
-                    advice = 'Excellent! Keep up your healthy habits.';
+                    category = t['cat-normal'];
+                    advice = t['normal-advice'];
                     indicatorPosition = 37.5;
                 } else if (bmi < 30) {
-                    category = 'Overweight';
-                    advice = 'Focus on whole foods and regular exercise.';
+                    category = t['cat-over'];
+                    advice = t['overweight-advice'];
                     indicatorPosition = 62.5;
                 } else {
-                    category = 'Obese';
-                    advice = 'Medical consultation is recommended.';
+                    category = t['cat-obese'];
+                    advice = t['obese-advice'];
                     indicatorPosition = 87.5;
                 }
             } else {
                 if (bmi < 18.5) {
-                    category = 'Underweight';
-                    advice = 'Consider nutritional counseling.';
+                    category = t['cat-under'];
+                    advice = t['underweight-advice'];
                     indicatorPosition = 12.5;
                 } else if (bmi < 26) {
-                    category = 'Normal weight';
-                    advice = 'Perfect! Maintain your healthy lifestyle.';
+                    category = t['cat-normal'];
+                    advice = t['normal-advice'];
                     indicatorPosition = 37.5;
                 } else if (bmi < 31) {
-                    category = 'Overweight';
-                    advice = 'Consider lifestyle modifications.';
+                    category = t['cat-over'];
+                    advice = t['overweight-advice'];
                     indicatorPosition = 62.5;
                 } else {
-                    category = 'Obese';
-                    advice = 'Seek professional medical advice.';
+                    category = t['cat-obese'];
+                    advice = t['obese-advice'];
                     indicatorPosition = 87.5;
                 }
             }
@@ -770,15 +1582,17 @@
             document.getElementById('bmiCategory').textContent = category;
             document.getElementById('bmiAdvice').textContent = advice;
             document.getElementById('bmiIndicator').style.left = indicatorPosition + '%';
-            document.getElementById('resultBadge').textContent = `YOUR BMI (${ethnicity})`;
-
-            // Update chart with new data
-            updateChart(bmi);
-
-            return bmi;
+            
+            // Update result badge with ethnicity
+            let ethnicityText = '';
+            if (ethnicity === 'asian') ethnicityText = t['ethnicity-asian'];
+            else if (ethnicity === 'european') ethnicityText = t['ethnicity-european'];
+            else ethnicityText = t['ethnicity-african'];
+            
+            document.getElementById('resultBadge').textContent = t['result-badge'] + ' (' + ethnicityText + ')';
         }
 
-        // Celebrity Comparison
+        // ========== CELEBRITY COMPARISON ==========
         const celebrities = {
             'ronaldo': { name: 'Cristiano Ronaldo', bmi: 24.2, category: 'Athletic' },
             'rock': { name: 'Dwayne Johnson', bmi: 30.5, category: 'Muscular' },
@@ -789,87 +1603,80 @@
         };
 
         function compareWithCelebrity(celebId) {
-            const yourBMI = calculateBMI();
+            calculateBMI(); // Ensure latest BMI
+            
+            const heightCm = parseFloat(document.getElementById('height').value);
+            const weightKg = parseFloat(document.getElementById('weight').value);
+            
+            if (isNaN(heightCm) || isNaN(weightKg) || heightCm <= 0 || weightKg <= 0) {
+                alert(translations[currentLang]['compare-error'] || 'Please enter valid height and weight first');
+                return;
+            }
+            
+            const height = heightCm / 100;
+            const yourBMI = weightKg / (height * height);
             const celeb = celebrities[celebId];
             
             const diff = (yourBMI - celeb.bmi).toFixed(1);
+            
+            // Lấy translation
+            const t = translations[currentLang];
+            
             let message = '';
+            let diffAbs = Math.abs(diff);
 
             if (Math.abs(diff) < 1) {
-                message = `You have a similar BMI to ${celeb.name}! Both around ${celeb.bmi}.`;
+                message = t['compare-similar']
+                    .replace('{name}', celeb.name)
+                    .replace('{bmi}', celeb.bmi);
             } else if (diff > 0) {
-                message = `Your BMI is ${diff} points higher than ${celeb.name}. ${diff > 3 ? 'Consider their fitness routine!' : 'You\'re close to their level!'}`;
+                const msgKey = diff > 3 ? 'compare-higher-message1' : 'compare-higher-message2';
+                message = t['compare-higher']
+                    .replace('{diff}', diff)
+                    .replace('{name}', celeb.name)
+                    .replace('{message}', t[msgKey]);
             } else {
-                message = `Your BMI is ${Math.abs(diff)} points lower than ${celeb.name}. ${Math.abs(diff) > 3 ? 'Great job!' : 'You\'re almost there!'}`;
+                const msgKey = diffAbs > 3 ? 'compare-lower-message1' : 'compare-lower-message2';
+                message = t['compare-lower']
+                    .replace('{diff}', diffAbs)
+                    .replace('{name}', celeb.name)
+                    .replace('{message}', t[msgKey]);
             }
 
             const resultDiv = document.getElementById('comparisonResult');
             resultDiv.innerHTML = `
-                <h3 style="margin-bottom: 10px;">Comparison Result</h3>
-                <p style="color: var(--accent-primary); font-weight: 600;">${message}</p>
-                <p style="margin-top: 10px; color: var(--text-secondary);">
+                <h3 style="margin-bottom: 10px; color: var(--accent-primary);">${t['comparison-result']}</h3>
+                <p style="font-weight: 600; margin-bottom: 10px;">${message}</p>
+                <p style="color: var(--text-secondary);">
                     ${celeb.name}'s BMI: ${celeb.bmi} (${celeb.category})
                 </p>
             `;
             resultDiv.classList.add('show');
         }
 
-        // Chart
-        let chart;
-        function initChart() {
-            const ctx = document.getElementById('bmiChart').getContext('2d');
-            chart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
-                    datasets: [{
-                        label: 'Your BMI',
-                        data: [22.5, 22.3, 22.1, 22.4, 22.6, 22.2],
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59,130,246,0.1)',
-                        tension: 0.4,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            labels: { color: 'var(--text-primary)' }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            grid: { color: 'var(--border-color)' },
-                            ticks: { color: 'var(--text-primary)' }
-                        },
-                        x: {
-                            grid: { color: 'var(--border-color)' },
-                            ticks: { color: 'var(--text-primary)' }
-                        }
-                    }
-                }
-            });
-        }
-
-        function updateChart(newBMI) {
-            if (chart) {
-                const data = chart.data.datasets[0].data;
-                data.push(newBMI);
-                if (data.length > 6) data.shift();
-                chart.update();
-            }
-        }
-
-        // Event Listeners
-        document.getElementById('height').addEventListener('input', calculateBMI);
-        document.getElementById('weight').addEventListener('input', calculateBMI);
+        // ========== AUTO-CALCULATE ON INPUT - HOÀN TOÀN TỰ DO ==========
+        document.getElementById('height').addEventListener('input', function(e) {
+            // Cho phép nhập bất kỳ giá trị nào, không chặn
+            calculateBMI();
+        });
+        
+        document.getElementById('weight').addEventListener('input', function(e) {
+            calculateBMI();
+        });
+        
         document.getElementById('ethnicity').addEventListener('change', calculateBMI);
 
-        // Initialize
-        calculateBMI();
-        initChart();
+        // ========== INITIAL CALCULATION ==========
+        window.onload = function() {
+            calculateBMI();
+        };
+
+        // ========== CLOSE DROPDOWN WHEN CLICKING OUTSIDE ==========
+        window.onclick = function(event) {
+            if (!event.target.closest('.lang-selector')) {
+                document.getElementById('langDropdown').classList.remove('show');
+            }
+        };
     </script>
 </body>
 </html>
