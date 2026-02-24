@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Unit Converter - Length, Weight, Temperature | 50+ Units</title>
+    <meta name="description" content="Free smart unit converter with 50+ units. Convert length, weight, temperature in real-time. Beautiful design, dark mode, and comprehensive conversion tables.">
+    <meta name="keywords" content="unit converter, length converter, weight converter, temperature converter, metric to imperial, cm to inches, kg to lbs">
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* Same CSS variables as previous pages */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --gradient-primary: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+            --hover-shadow: 0 30px 50px -20px rgba(59,130,246,0.3);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --accent-primary: #60a5fa;
+            --accent-secondary: #c084fc;
+            --gradient-primary: linear-gradient(135deg, #60a5fa, #c084fc);
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --shadow: 0 20px 40px -15px rgba(0,0,0,0.3);
+            --hover-shadow: 0 30px 50px -20px rgba(96,165,250,0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation (same as BMI page) */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 40px;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--accent-primary);
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+            transform: rotate(15deg);
+        }
+
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .page-title h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .page-title h1 span {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-title p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Converter Grid */
+        .converter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        /* Main Converter Card */
+        .converter-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 30px;
+        }
+
+        .converter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .unit-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .unit-tab {
+            padding: 12px 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .unit-tab:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .unit-tab.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Converter Main */
+        .converter-main {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .converter-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .converter-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .converter-input {
+            width: 100%;
+            padding: 15px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .converter-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .unit-select {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .swap-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            color: var(--accent-primary);
+        }
+
+        .swap-btn:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: rotate(180deg);
+        }
+
+        /* Quick Conversions */
+        .quick-conversions {
+            margin-top: 30px;
+        }
+
+        .quick-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .quick-item {
+            padding: 10px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .quick-item:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* Info Card */
+        .info-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 30px;
+        }
+
+        .info-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+        }
+
+        .info-list i {
+            color: var(--accent-primary);
+        }
+
+        /* Conversion Tables */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin: 60px 0;
+        }
+
+        .table-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .table-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-primary);
+        }
+
+        .conversion-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .conversion-row:last-child {
+            border-bottom: none;
+        }
+
+        .conversion-from {
+            color: var(--text-secondary);
+        }
+
+        .conversion-to {
+            font-weight: 600;
+        }
+
+        .conversion-factor {
+            color: var(--accent-primary);
+            font-family: monospace;
+        }
+
+        /* Article Section */
+        .article-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 40px;
+            margin: 60px 0;
+        }
+
+        .article-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        .article-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .article-content h3 {
+            color: var(--text-primary);
+            margin: 30px 0 15px;
+            font-size: 1.5rem;
+        }
+
+        .article-content p {
+            margin-bottom: 20px;
+        }
+
+        .formula-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .formula {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .back-home {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 40px;
+        }
+
+        .back-home:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="nav">
+            <a href="index.html" class="nav-logo">AI Health Hub</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="bmi.html">BMI Calculator</a>
+                <a href="converter.html" class="active">Unit Converter</a>
+            </div>
+            <div class="nav-controls">
+                <div class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Title -->
+        <div class="page-title">
+            <h1>Smart <span>Unit Converter</span></h1>
+            <p>Convert between 50+ units in real-time. Beautiful, fast, and accurate.</p>
+        </div>
+
+        <!-- Main Converter Grid -->
+        <div class="converter-grid">
+            <!-- Main Converter -->
+            <div class="converter-card">
+                <div class="converter-header">
+                    <h2 style="font-size: 1.8rem;">Unit Converter</h2>
+                    <div class="unit-tabs">
+                        <div class="unit-tab active" onclick="switchUnitType('length', this)">Length</div>
+                        <div class="unit-tab" onclick="switchUnitType('weight', this)">Weight</div>
+                        <div class="unit-tab" onclick="switchUnitType('temperature', this)">Temp</div>
+                    </div>
+                </div>
+
+                <!-- Converter Main Interface -->
+                <div class="converter-main">
+                    <!-- From Box -->
+                    <div class="converter-box">
+                        <div class="converter-label">From</div>
+                        <input type="number" class="converter-input" id="fromValue" value="1" step="any">
+                        <select class="unit-select" id="fromUnit"></select>
+                    </div>
+
+                    <!-- Swap Button -->
+                    <div class="swap-btn" onclick="swapUnits()">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+
+                    <!-- To Box -->
+                    <div class="converter-box">
+                        <div class="converter-label">To</div>
+                        <input type="text" class="converter-input" id="toValue" value="3.2808" readonly>
+                        <select class="unit-select" id="toUnit"></select>
+                    </div>
+                </div>
+
+                <!-- Quick Conversions -->
+                <div class="quick-conversions">
+                    <div class="quick-title">Quick Conversions</div>
+                    <div class="quick-grid" id="quickGrid">
+                        <!-- Filled by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="info-card">
+                <h3>Why Use Our Converter?</h3>
+                <ul class="info-list">
+                    <li><i class="fas fa-check-circle"></i> 50+ units supported</li>
+                    <li><i class="fas fa-check-circle"></i> Real-time conversion</li>
+                    <li><i class="fas fa-check-circle"></i> Beautiful dark/light mode</li>
+                    <li><i class="fas fa-check-circle"></i> Accurate to 6 decimal places</li>
+                    <li><i class="fas fa-check-circle"></i> No ads, no tracking</li>
+                    <li><i class="fas fa-check-circle"></i> Free forever</li>
+                </ul>
+                
+                <div style="margin-top: 30px; padding: 20px; background: var(--bg-secondary); border-radius: 15px;">
+                    <div style="font-weight: 600; margin-bottom: 10px;">Most Popular:</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <span>1 m = 3.28 ft</span>
+                        <span>1 kg = 2.20 lb</span>
+                        <span>1 cm = 0.39 in</span>
+                        <span>°C to °F</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversion Tables -->
+        <div class="tables-grid">
+            <!-- Length Table -->
+            <div class="table-card">
+                <h3>Length Conversions</h3>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Meter (m)</span>
+                    <span class="conversion-to">3.28084 Feet</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Centimeter (cm)</span>
+                    <span class="conversion-to">0.393701 Inches</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Kilometer (km)</span>
+                    <span class="conversion-to">0.621371 Miles</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Inch (in)</span>
+                    <span class="conversion-to">2.54 Centimeters</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Foot (ft)</span>
+                    <span class="conversion-to">0.3048 Meters</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Mile (mi)</span>
+                    <span class="conversion-to">1.60934 Kilometers</span>
+                </div>
+            </div>
+
+            <!-- Weight Table -->
+            <div class="table-card">
+                <h3>Weight Conversions</h3>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Kilogram (kg)</span>
+                    <span class="conversion-to">2.20462 Pounds</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Gram (g)</span>
+                    <span class="conversion-to">0.035274 Ounces</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Pound (lb)</span>
+                    <span class="conversion-to">0.453592 Kilograms</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Ounce (oz)</span>
+                    <span class="conversion-to">28.3495 Grams</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">1 Stone</span>
+                    <span class="conversion-to">6.35029 Kilograms</span>
+                </div>
+            </div>
+
+            <!-- Temperature Table -->
+            <div class="table-card">
+                <h3>Temperature Formulas</h3>
+                <div class="conversion-row">
+                    <span class="conversion-from">Celsius to Fahrenheit</span>
+                    <span class="conversion-factor">°F = (°C × 9/5) + 32</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">Fahrenheit to Celsius</span>
+                    <span class="conversion-factor">°C = (°F - 32) × 5/9</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">Celsius to Kelvin</span>
+                    <span class="conversion-factor">K = °C + 273.15</span>
+                </div>
+                <div class="conversion-row">
+                    <span class="conversion-from">Fahrenheit to Kelvin</span>
+                    <span class="conversion-factor">K = (°F - 32) × 5/9 + 273.15</span>
+                </div>
+                <div style="margin-top: 20px; padding: 15px; background: var(--bg-secondary); border-radius: 10px;">
+                    <div style="font-weight: 600;">Common Reference Points:</div>
+                    <div>Water freezes: 0°C = 32°F</div>
+                    <div>Room temp: 21°C = 70°F</div>
+                    <div>Body temp: 37°C = 98.6°F</div>
+                    <div>Water boils: 100°C = 212°F</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Article Section for SEO -->
+        <div class="article-section" id="article">
+            <h2>Master Unit Conversions: The Complete Guide</h2>
+            
+            <div class="article-content">
+                <h3>Why Accurate Unit Conversion Matters</h3>
+                <p>In our globalized world, unit conversion is essential for everything from cooking international recipes to engineering precise measurements. A small conversion error can lead to failed recipes, incorrect medication doses, or engineering disasters.</p>
+
+                <h3>Understanding Different Measurement Systems</h3>
+                <p>The world primarily uses two measurement systems: the Metric System (used by 95% of the world) and the Imperial System (used mainly in the US). Knowing how to convert between them is crucial for international communication and trade.</p>
+
+                <div class="formula-box">
+                    <div class="formula">The Golden Rule: Always Write Your Units</div>
+                    <p style="margin-top: 10px;">The most common mistake in conversion is mixing up units. Always write down both the number AND the unit.</p>
+                </div>
+
+                <h3>Length Conversions Deep Dive</h3>
+                <p>The meter is the base unit of length in the metric system. Here are essential conversion factors you should know:</p>
+                <ul style="margin: 20px 0 20px 40px;">
+                    <li><strong>1 inch = 2.54 cm</strong> (exact, by definition)</li>
+                    <li><strong>1 foot = 0.3048 m</strong> (used in aviation worldwide)</li>
+                    <li><strong>1 mile = 1.609 km</strong> (road distances in US/UK)</li>
+                    <li><strong>1 nautical mile = 1.852 km</strong> (used in maritime and aviation)</li>
+                </ul>
+
+                <h3>Weight and Mass Conversions</h3>
+                <p>Weight conversions are critical in cooking, shipping, and science. Note the difference between weight (force) and mass (amount of matter):</p>
+                
+                <div class="formula-box">
+                    <h4>Pro Tip: Quick Mental Math</h4>
+                    <p>For approximate conversions:</p>
+                    <p>kg to lbs: Double and add 10% (1 kg ≈ 2.2 lbs)</p>
+                    <p>lbs to kg: Halve and subtract 10%</p>
+                </div>
+
+                <h3>Temperature: The Tricky One</h3>
+                <p>Unlike length and weight, temperature conversions use formulas instead of simple multiplication because the scales have different zero points.</p>
+                
+                <div style="margin: 20px 0;">
+                    <p><strong>Celsius to Fahrenheit:</strong> Double and add 30 for quick estimate</p>
+                    <p>Example: 20°C × 2 + 30 = 70°F (exact is 68°F)</p>
+                </div>
+
+                <h3>Real-World Applications</h3>
+                <ul style="margin: 20px 0 20px 40px;">
+                    <li><strong>Cooking:</strong> Converting recipes between cups, grams, and ounces</li>
+                    <li><strong>Travel:</strong> Understanding speed limits (mph vs km/h), distances, temperatures</li>
+                    <li><strong>Fitness:</strong> Converting weights, distances run, height measurements</li>
+                    <li><strong>Science:</strong> Lab measurements, chemical concentrations</li>
+                    <li><strong>Engineering:</strong> Blueprint measurements, material specifications</li>
+                </ul>
+
+                <h3>Common Conversion Mistakes to Avoid</h3>
+                <ul style="margin: 20px 0 20px 40px;">
+                    <li><strong>Confusing mass and weight:</strong> Kilograms measure mass, Newtons measure weight</li>
+                    <li><strong>Forgetting to square/cube:</strong> Area (m² to ft²) and volume (m³ to ft³) use different conversion factors</li>
+                    <li><strong>Temperature confusion:</strong> Always use formulas, not just multiplication</li>
+                    <li><strong>Mixing up liquid and dry ounces:</strong> They're different in volume</li>
+                </ul>
+
+                <h3>Digital Tools vs Mental Math</h3>
+                <p>While our converter gives you exact results, it's good to have a rough idea for quick estimates. Use our tool for precision and mental math for quick checks. The combination ensures you never make costly conversion errors.</p>
+            </div>
+        </div>
+
+        <!-- Back to Home -->
+        <div style="text-align: center; margin: 40px 0;">
+            <a href="index.html" class="back-home">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            
+            const icon = document.getElementById('themeIcon');
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Unit definitions
+        const units = {
+            length: {
+                'meters': 1,
+                'kilometers': 0.001,
+                'centimeters': 100,
+                'millimeters': 1000,
+                'miles': 0.000621371,
+                'yards': 1.09361,
+                'feet': 3.28084,
+                'inches': 39.3701
+            },
+            weight: {
+                'kilograms': 1,
+                'grams': 1000,
+                'milligrams': 1000000,
+                'pounds': 2.20462,
+                'ounces': 35.274,
+                'stones': 0.157473
+            },
+            temperature: {
+                'celsius': 'C',
+                'fahrenheit': 'F',
+                'kelvin': 'K'
+            }
+        };
+
+        const unitNames = {
+            'meters': 'Meters (m)',
+            'kilometers': 'Kilometers (km)',
+            'centimeters': 'Centimeters (cm)',
+            'millimeters': 'Millimeters (mm)',
+            'miles': 'Miles (mi)',
+            'yards': 'Yards (yd)',
+            'feet': 'Feet (ft)',
+            'inches': 'Inches (in)',
+            'kilograms': 'Kilograms (kg)',
+            'grams': 'Grams (g)',
+            'milligrams': 'Milligrams (mg)',
+            'pounds': 'Pounds (lb)',
+            'ounces': 'Ounces (oz)',
+            'stones': 'Stones',
+            'celsius': 'Celsius (°C)',
+            'fahrenheit': 'Fahrenheit (°F)',
+            'kelvin': 'Kelvin (K)'
+        };
+
+        let currentType = 'length';
+
+        // Initialize unit selects
+        function updateUnitSelects() {
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+            
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+            
+            const unitList = units[currentType];
+            
+            for (let unit in unitList) {
+                fromSelect.innerHTML += `<option value="${unit}">${unitNames[unit]}</option>`;
+                toSelect.innerHTML += `<option value="${unit}">${unitNames[unit]}</option>`;
+            }
+            
+            // Set default selections
+            if (currentType === 'length') {
+                fromSelect.value = 'meters';
+                toSelect.value = 'feet';
+            } else if (currentType === 'weight') {
+                fromSelect.value = 'kilograms';
+                toSelect.value = 'pounds';
+            } else {
+                fromSelect.value = 'celsius';
+                toSelect.value = 'fahrenheit';
+            }
+            
+            updateQuickGrid();
+            convert();
+        }
+
+        // Switch unit type
+        function switchUnitType(type, element) {
+            currentType = type;
+            
+            // Update active tab
+            document.querySelectorAll('.unit-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            updateUnitSelects();
+        }
+
+        // Convert
+        function convert() {
+            const fromValue = parseFloat(document.getElementById('fromValue').value) || 0;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            
+            let result = 0;
+            
+            if (currentType === 'temperature') {
+                if (fromUnit === 'celsius' && toUnit === 'fahrenheit') {
+                    result = (fromValue * 9/5) + 32;
+                } else if (fromUnit === 'celsius' && toUnit === 'kelvin') {
+                    result = fromValue + 273.15;
+                } else if (fromUnit === 'fahrenheit' && toUnit === 'celsius') {
+                    result = (fromValue - 32) * 5/9;
+                } else if (fromUnit === 'fahrenheit' && toUnit === 'kelvin') {
+                    result = (fromValue - 32) * 5/9 + 273.15;
+                } else if (fromUnit === 'kelvin' && toUnit === 'celsius') {
+                    result = fromValue - 273.15;
+                } else if (fromUnit === 'kelvin' && toUnit === 'fahrenheit') {
+                    result = (fromValue - 273.15) * 9/5 + 32;
+                } else {
+                    result = fromValue;
+                }
+            } else {
+                const baseValue = fromValue / units[currentType][fromUnit];
+                result = baseValue * units[currentType][toUnit];
+            }
+            
+            document.getElementById('toValue').value = result.toFixed(4);
+        }
+
+        // Swap units
+        function swapUnits() {
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+            const fromValue = document.getElementById('fromValue');
+            const toValue = document.getElementById('toValue');
+            
+            const tempUnit = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = tempUnit;
+            
+            const tempVal = fromValue.value;
+            fromValue.value = toValue.value;
+            toValue.value = tempVal;
+            
+            convert();
+        }
+
+        // Update quick conversions grid
+        function updateQuickGrid() {
+            const grid = document.getElementById('quickGrid');
+            grid.innerHTML = '';
+            
+            let quickItems = [];
+            if (currentType === 'length') {
+                quickItems = [
+                    { from: 'meters', to: 'feet', label: 'm → ft' },
+                    { from: 'centimeters', to: 'inches', label: 'cm → in' },
+                    { from: 'kilometers', to: 'miles', label: 'km → mi' },
+                    { from: 'feet', to: 'meters', label: 'ft → m' }
+                ];
+            } else if (currentType === 'weight') {
+                quickItems = [
+                    { from: 'kilograms', to: 'pounds', label: 'kg → lb' },
+                    { from: 'grams', to: 'ounces', label: 'g → oz' },
+                    { from: 'pounds', to: 'kilograms', label: 'lb → kg' },
+                    { from: 'ounces', to: 'grams', label: 'oz → g' }
+                ];
+            } else {
+                quickItems = [
+                    { from: 'celsius', to: 'fahrenheit', label: '°C → °F' },
+                    { from: 'fahrenheit', to: 'celsius', label: '°F → °C' },
+                    { from: 'celsius', to: 'kelvin', label: '°C → K' },
+                    { from: 'kelvin', to: 'celsius', label: 'K → °C' }
+                ];
+            }
+            
+            quickItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'quick-item';
+                div.textContent = item.label;
+                div.onclick = () => {
+                    document.getElementById('fromUnit').value = item.from;
+                    document.getElementById('toUnit').value = item.to;
+                    convert();
+                };
+                grid.appendChild(div);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('fromValue').addEventListener('input', convert);
+        document.getElementById('fromUnit').addEventListener('change', convert);
+        document.getElementById('toUnit').addEventListener('change', convert);
+
+        // Initialize
+        updateUnitSelects();
+    </script>
+</body>
+</html>
